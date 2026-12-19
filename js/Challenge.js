@@ -84,13 +84,26 @@ class ChallengeSession {
     return { rank, unlocked: lockedBefore.filter((l) => this.isUnlocked(l)) };
   }
 
+  /** True when 3, 4 and 5 disks are all cleared (secret levels are extra). */
+  get mainLevelsCleared() {
+    return LEVELS.every((level) => level.secret || this.bestRanks[level.id]);
+  }
+
   /**
-   * Level points + 150 per S rank + 1 per second left
+   * 1 point per second left, but only after clearing 3, 4 and 5 disks.
+   * Otherwise "Start" then "Finish" would score about 1200 for doing nothing.
+   */
+  timeBonus(secondsLeft) {
+    return this.mainLevelsCleared ? Math.floor(secondsLeft) : 0;
+  }
+
+  /**
+   * Level points + 150 per S rank + time bonus
    * - 10 per hint - 5 per undo. Never below 0.
    */
   score(secondsLeft) {
     const levelPoints = this.levelsCleared.reduce((sum, level) => sum + level.points, 0);
-    return Math.max(0, levelPoints + 150 * this.sRanks + Math.floor(secondsLeft)
+    return Math.max(0, levelPoints + 150 * this.sRanks + this.timeBonus(secondsLeft)
       - 10 * this.hintsUsed - 5 * this.undosUsed);
   }
 }

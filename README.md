@@ -70,6 +70,6 @@ Every test prints PASS or FAIL.
 
 ## Scoring
 
-Level points (3 disks 100, 4 disks 200, 5 disks 400, Ghost Stack 500, Neighbors Only 600) + 150 per S rank + 1 per second left − 10 per hint − 5 per undo. The minimum is 0. Replaying a level counts only its best rank.
+Level points (3 disks 100, 4 disks 200, 5 disks 400, Ghost Stack 500, Neighbors Only 600) + 150 per S rank + 1 per second left (only after clearing 3, 4 and 5 disks) − 10 per hint − 5 per undo. The minimum is 0. Replaying a level counts only its best rank.
 
 Press **Shift + P** for presenter tools (used for testing and for the demo video).

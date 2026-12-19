@@ -413,9 +413,11 @@ function showSummary(secondsLeft) {
         ["Hints used", session.hintsUsed],
         ["Undos used", session.undosUsed],
         ["S ranks", session.sRanks],
+        ["Time bonus", session.timeBonus(secondsLeft)],
         ["Score", score]
       ]),
       make("p", "", `Levels cleared: ${session.levelsCleared.map((l) => l.name).join(", ") || "none"}`),
+      make("p", "note", "Time bonus: 1 point per second left, after clearing 3, 4 and 5 disks."),
       label
     ],
     buttons: [

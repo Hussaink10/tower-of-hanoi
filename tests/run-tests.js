@@ -230,12 +230,20 @@ test("Replaying a level gives no extra points or S ranks", () => {
   }
   same([s.puzzlesCompleted, s.sRanks, s.score(0)], [5, 1, 250]);
 });
-test("Score: points + S bonus + seconds - hints - undos, never below 0", () => {
+test("Score: points + S bonus + time bonus - hints - undos, never below 0", () => {
   const s = new ChallengeSession();
   s.hintsUsed = 2; s.undosUsed = 1;
   same(s.score(0), 0);
   s.completePuzzle(getLevel("d3"), { moves: 7, hints: 0, undos: 0, seconds: 1 });
-  same(s.score(60.9), 100 + 150 + 60 - 20 - 5);
+  s.completePuzzle(getLevel("d4"), { moves: 15, hints: 0, undos: 0, seconds: 1 });
+  s.completePuzzle(getLevel("d5"), { moves: 31, hints: 0, undos: 0, seconds: 1 });
+  same(s.score(60.9), 700 + 3 * 150 + 60 - 20 - 5);
+});
+test("No time bonus until 3, 4 and 5 disks are cleared", () => {
+  const s = new ChallengeSession();
+  same(s.score(1199), 0);
+  s.completePuzzle(getLevel("d3"), { moves: 7, hints: 0, undos: 0, seconds: 1 });
+  same(s.score(1199), 250);
 });
 test("Leaderboard sorts by score and keeps only the top 10", () => {
   const data = {};
