@@ -15,6 +15,7 @@
     <h1>Tower of Hanoi <span>The 20-Minute Challenge!</span></h1>
     <div id="timer" class="timer" role="timer" aria-label="Challenge time remaining">20:00</div>
     <div class="top-actions">
+      <button id="mute-btn" class="btn">Sound: on</button>
       <button id="start-btn" class="btn primary big">Start Challenge</button>
       <button id="finish-btn" class="btn" hidden>Finish Challenge</button>
     </div>
@@ -22,6 +23,7 @@
 
   <nav class="mode-bar" aria-label="Modes">
     <button class="mode-btn" data-mode="challenge">Challenge</button>
+    <button class="mode-btn" data-mode="free">Free Play</button>
     <button class="mode-btn" data-mode="learning">Learning Mode</button>
     <button class="mode-btn" data-mode="leaderboard">Leaderboard</button>
   </nav>
@@ -43,6 +45,20 @@
 
       <div class="center">
         <div id="level-bar" class="level-bar" role="group" aria-label="Difficulty"></div>
+        <!-- Free Play settings -->
+        <div id="free-bar" class="panel free-bar" hidden>
+          <div class="controls">
+            <label class="slider">Disks: <output id="free-disks-value">4</output>
+              <input id="free-disks" type="range" min="1" max="10" value="4">
+            </label>
+            <label class="slider">Pegs: <output id="free-pegs-value">3</output>
+              <input id="free-pegs" type="range" min="3" max="6" value="3">
+            </label>
+            <label class="slider"><input id="free-neighbors" type="checkbox"> Neighbors Only (3 pegs)</label>
+            <button id="free-apply" class="btn primary">Apply</button>
+          </div>
+          <p id="free-compare" class="help"></p>
+        </div>
         <p id="level-banner" class="level-banner" hidden></p>
         <div id="board" class="board"></div>
         <p id="play-help" class="help">Click a peg to pick up its top disk, then click the peg where it should go.</p>
@@ -50,6 +66,7 @@
           <button id="hint-btn" class="btn">Hint</button>
           <button id="undo-btn" class="btn">Undo</button>
           <button id="restart-btn" class="btn">Restart Puzzle</button>
+          <button id="auto-btn" class="btn" hidden>Auto-solve</button>
         </div>
       </div>
 
@@ -122,6 +139,10 @@
         <div id="leaderboard-table" class="table-wrap"></div>
         <button id="clear-board" class="btn">Clear leaderboard</button>
       </div>
+      <div class="panel">
+        <h2>Achievements</h2>
+        <ul id="achievement-list" class="achievements"></ul>
+      </div>
     </section>
   </main>
 
@@ -149,6 +170,8 @@
   <script src="js/Timer.js"></script>
   <script src="js/Challenge.js"></script>
   <script src="js/Leaderboard.js"></script>
+  <script src="js/Achievements.js"></script>
+  <script src="js/Sound.js"></script>
   <script src="js/UI.js"></script>
   <script src="js/LearningMode.js"></script>
   <script src="js/main.js"></script>

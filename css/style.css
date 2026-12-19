@@ -102,7 +102,7 @@ main { padding: var(--gap); }
   gap: var(--gap);
   align-items: start;
 }
-.side, .center, #learning-screen { display: grid; gap: var(--gap); min-width: 0; }
+.side, .center, #learning-screen, #leaderboard-screen { display: grid; gap: var(--gap); min-width: 0; }
 .panel {
   background: var(--panel);
   border: 1px solid var(--panel-line);
@@ -136,6 +136,9 @@ main { padding: var(--gap); }
 .level-bar .btn { padding-inline: 0.65rem; }
 .slider { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; }
 input[type="range"] { accent-color: var(--accent); width: 8rem; min-height: 44px; }
+input[type="checkbox"] { width: 1.4rem; height: 1.4rem; accent-color: var(--accent); }
+.free-bar .slider { font-weight: bold; }
+.free-bar output { color: var(--accent); min-width: 1.3em; }
 .level-banner {
   text-align: center;
   font-weight: bold;
@@ -258,6 +261,12 @@ table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 0.4rem 0.7rem; border-bottom: 1px solid var(--panel-line); white-space: nowrap; }
 th { color: var(--accent); }
 
+.achievements { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+.achievements li { padding: 0.5rem 0.8rem; border: 2px dashed var(--panel-line); border-radius: var(--radius); color: var(--muted); }
+.achievements li.earned { border: 2px solid var(--accent); color: var(--text); }
+.achievements b { display: block; }
+.achievements .earned b { color: var(--accent); }
+
 /* ---------- Dialogs ---------- */
 dialog {
   width: min(620px, calc(100vw - 24px));
@@ -323,6 +332,7 @@ dialog.time-up h2 { color: var(--on-color); font-size: clamp(3.5rem, 13vw, 11rem
 }
 .toast { background: var(--text); color: var(--outline); border: 3px solid var(--wood); }
 .toast.error { background: var(--danger); color: var(--on-color); border-color: var(--danger-light); }
+.toast.achievement { background: var(--accent); color: var(--accent-text); }
 .banner { font-size: clamp(1.4rem, 3vw, 2.4rem); }
 .banner.warn { background: var(--warn); color: var(--warn-text); }
 .banner.urgent { background: var(--danger); color: var(--on-color); animation: pulse 1s infinite; }
@@ -354,6 +364,7 @@ dialog.time-up h2 { color: var(--on-color); font-size: clamp(3.5rem, 13vw, 11rem
   .top-actions { grid-column: 1 / -1; justify-content: center; }
   .mode-btn { flex: 1 1 auto; padding: 0.3rem 0.5rem; }
   .board { padding-inline: 2px; }
+  .peg:nth-last-child(n+5) .peg-label, .peg:nth-last-child(n+5) ~ .peg .peg-label { font-size: 0.68rem; }   /* 5-6 pegs */
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

@@ -12,7 +12,8 @@ const app = {
   session: new ChallengeSession(),
   games: {},             // one game per playing mode, see newGame()
   selected: null,        // index of the picked-up peg, or null
-  busy: false            // true while a disk is moving: input is locked
+  busy: false,           // true while a disk is moving: input is locked
+  autoRun: null          // the running Auto-solve in Free Play, or null
 };
 
 /** A game is one attempt at one puzzle: the model plus its counters. */
@@ -35,6 +36,14 @@ function emit(event, data = {}) {
 /* ---------- Objects ---------- */
 const board = new BoardView(byId("board"), onPegClick);
 const leaderboard = new Leaderboard();
+const sound = new SoundPlayer(SafeStorage);
+const achievements = new Achievements(SafeStorage, (achievement) => {
+  toast(`Achievement unlocked! ${achievement.name}`, "achievement", 5000);
+  sound.play("achievement");
+});
+listeners.push((event, data) => sound.handle(event, data));
+listeners.push((event, data) => achievements.handle(event, data));
+
 const learning = new LearningMode({
   onFullAutoplay: (numDisks) => emit("walkthrough", { numDisks })
 });
@@ -58,7 +67,7 @@ const timer = new ChallengeTimer({
 /** Every player action asks this first. */
 function canPlay() {
   timer.tick();   // if the time just ran out, lock before accepting the action
-  if (app.phase === "over" || app.busy) return false;
+  if (app.phase === "over" || app.busy || app.autoRun) return false;
   if (app.mode === "challenge" && app.phase === "idle") {
     toast("Press “Start Challenge” to begin.");
     return false;
@@ -128,6 +137,12 @@ async function animateThen(game, from, to, done = () => {}, ms = MOVE_MS) {
 function useHint() {
   if (!canPlay()) return;
   const game = currentGame();
+  if (game.model.numPegs > 3) {
+    return toast("Hint is available for 3 pegs. With 4+ pegs the optimal solution is the Frame-Stewart problem.", "info", 6000);
+  }
+  if (game.model.adjacentOnly) {
+    return toast("Hint is not available in Neighbors Only. Try Auto-solve to watch the recursion.", "info", 6000);
+  }
   const hint = nextOptimalMove(game.model);
   if (!hint) return;
   game.hints++;
@@ -148,15 +163,100 @@ function useUndo() {
   if (app.mode === "challenge") app.session.undosUsed++;
   app.selected = null;
   board.highlight();
-  emit("undo");
+  emit("undo", { session: app.session });
   animateThen(game, undone.from, undone.to);
 }
 
 /** A new attempt at the same puzzle. The global timer is not touched. */
 function restartPuzzle() {
   timer.tick();
+  if (app.phase === "over" || (app.busy && !app.autoRun)) return;
+  app.autoRun = null;
+  const { level, model } = currentGame();
+  if (level) loadLevel(level);
+  else loadFreeGame(model.numDisks, model.numPegs, model.adjacentOnly);
+}
+
+/* ============================================================================
+ * Free Play: 1-10 disks and 3-6 pegs, using the same GameModel and stacks
+ * ========================================================================== */
+
+function newFreeGame(disks, pegs, adjacentOnly) {
+  return newGame(new GameModel(disks, pegs, { adjacentOnly }));
+}
+
+function loadFreeGame(disks, pegs, adjacentOnly) {
+  app.games.free = newFreeGame(disks, pegs, adjacentOnly);
+  app.selected = null;
+  render();
+  board.highlight();
+}
+
+function readFreeSettings() {
+  const pegs = Number(byId("free-pegs").value);
+  return {
+    disks: Number(byId("free-disks").value),
+    pegs,
+    adjacentOnly: pegs === 3 && byId("free-neighbors").checked
+  };
+}
+
+function applyFreeSettings() {
+  timer.tick();
+  if (app.phase === "over" || (app.busy && !app.autoRun)) return;
+  app.autoRun = null;
+  const { disks, pegs, adjacentOnly } = readFreeSettings();
+  loadFreeGame(disks, pegs, adjacentOnly);
+}
+
+/** Live comparison while the sliders move: how much do extra stacks help? */
+function renderFreeSettings() {
+  const { disks, pegs, adjacentOnly } = readFreeSettings();
+  byId("free-disks-value").textContent = disks;
+  byId("free-pegs-value").textContent = pegs;
+  byId("free-neighbors").disabled = pegs !== 3;
+
+  const count = (n) => `${n.toLocaleString("en-US")} ${n === 1 ? "move" : "moves"}`;
+  const name = `Minimum for ${disks} ${disks === 1 ? "disk" : "disks"}`;
+  const classic = count(2 ** disks - 1);
+  byId("free-compare").textContent = adjacentOnly
+    ? `${name}: normal rules = ${classic}, Neighbors Only (3^n − 1) = ${count(3 ** disks - 1)}`
+    : `${name}: 3 pegs (2^n − 1) = ${classic}, ${Math.max(4, pegs)} pegs (Frame-Stewart) = ${count(frameStewart(disks, Math.max(4, pegs)))}`;
+}
+
+/** Plays the recursive solution from the start. The same button stops it. */
+async function autoSolve() {
+  timer.tick();
+  if (app.autoRun) {
+    app.autoRun = null;
+    return renderPanels();
+  }
   if (app.phase === "over" || app.busy) return;
-  if (app.mode === "challenge") loadLevel(currentGame().level);
+
+  const { numDisks, numPegs, adjacentOnly } = currentGame().model;
+  if (numPegs !== 3) return toast("Auto-solve works with 3 pegs.");
+  const moves = adjacentOnly ? solveNeighbors(numDisks) : solveHanoi(numDisks).moves;
+  if (moves.length > 1023) {
+    return toast(`This solution has ${moves.length.toLocaleString("en-US")} moves. Choose 6 disks or fewer to watch it.`, "info", 5000);
+  }
+
+  const run = {};        // a new object for each run, so an old run can notice it was stopped
+  app.autoRun = run;
+  loadFreeGame(numDisks, numPegs, adjacentOnly);
+  const game = currentGame();
+  game.autoSolved = true;
+  const speed = moves.length <= 31 ? MOVE_MS : moves.length <= 127 ? 160 : 50;   // ms per move
+
+  for (const { from, to } of moves) {
+    game.model.move(from, to);
+    await animateThen(game, from, to, undefined, speed);
+    if (app.autoRun !== run) return;
+    await wait(speed / 4);
+    if (app.autoRun !== run) return;
+  }
+  app.autoRun = null;
+  renderPanels();
+  toast(`Auto-solve finished in ${moves.length} moves.`);
 }
 
 /* ============================================================================
@@ -164,7 +264,8 @@ function restartPuzzle() {
  * ========================================================================== */
 
 function startChallenge() {
-  if (app.phase !== "idle" || app.busy) return;
+  if (app.phase !== "idle" || (app.busy && !app.autoRun)) return;
+  app.autoRun = null;
   app.session = new ChallengeSession();
   app.phase = "running";
   app.mode = "challenge";
@@ -233,7 +334,7 @@ function showVictory(game, result) {
   }
 
   const buttons = [
-    { text: "Replay", action: () => replay(level) },
+    { text: "Replay", action: restartPuzzle },
     { text: "Learn how", action: () => {
       setMode("learning");
       learning.load(Math.min(5, Math.max(3, model.numDisks)));
@@ -241,7 +342,7 @@ function showVictory(game, result) {
   ];
   const next = level && LEVELS.slice(LEVELS.indexOf(level) + 1).find((l) => app.session.isUnlocked(l));
   if (next) buttons.unshift({ text: "Next Level", primary: true, action: () => chooseLevel(next) });
-  openDialog({ title: `${level ? level.name : `${model.numDisks} disks`} solved!`, body, buttons });
+  openDialog({ title: `${level ? level.name : `${model.numDisks} ${model.numDisks === 1 ? "disk" : "disks"}`} solved!`, body, buttons });
 
   // A card for each new secret level, on top of the victory screen.
   (result.unlocked || []).filter((l) => l.secret).forEach((l) => {
@@ -253,10 +354,6 @@ function showVictory(game, result) {
       buttons: [{ text: "Great!", primary: true }]
     });
   });
-}
-
-function replay(level) {
-  if (level) loadLevel(level);
 }
 
 function askToFinish() {
@@ -280,6 +377,7 @@ function askToFinish() {
 function endRun() {
   app.phase = "over";
   app.selected = null;
+  app.autoRun = null;
   timer.end();
   learning.lock();
   closeAllDialogs();
@@ -353,7 +451,8 @@ function backToMenu() {
  * ========================================================================== */
 
 function setMode(mode) {
-  if (app.phase === "over" || app.busy) return;
+  if (app.phase === "over" || (app.busy && !app.autoRun)) return;
+  app.autoRun = null;
   app.mode = mode;
   app.selected = null;
   board.highlight();
@@ -382,7 +481,12 @@ function render() {
   byId("finish-btn").hidden = app.phase === "idle";
   byId("finish-btn").disabled = app.phase === "over";
 
-  if (app.mode === "leaderboard") renderLeaderboard(byId("leaderboard-table"), leaderboard.entries());
+  byId("mute-btn").textContent = `Sound: ${sound.muted ? "off" : "on"}`;
+
+  if (app.mode === "leaderboard") {
+    renderLeaderboard(byId("leaderboard-table"), leaderboard.entries());
+    renderAchievements(byId("achievement-list"), achievements);
+  }
   if (app.mode === "learning") learning.render();
   renderBoard();
   renderPanels();
@@ -405,13 +509,21 @@ function renderPanels() {
   renderLog(byId("invalid-log"), model.invalidLog, "No invalid moves.");
 
   const locked = app.phase === "over" || (app.mode === "challenge" && app.phase === "idle");
-  byId("hint-btn").disabled = locked || Boolean(level?.secret);
-  byId("undo-btn").disabled = locked || model.moveCount === 0 || model.isSolved();
+  const playing = Boolean(app.autoRun);
+  byId("hint-btn").disabled = locked || playing || Boolean(level?.secret);
+  byId("undo-btn").disabled = locked || playing || model.moveCount === 0 || model.isSolved();
   byId("restart-btn").disabled = locked;
 
   byId("level-banner").hidden = !level?.banner;
   byId("level-banner").textContent = level?.banner || "";
   renderLevelBar();
+
+  const free = app.mode === "free";
+  byId("free-bar").hidden = !free;
+  byId("auto-btn").hidden = !free;
+  byId("auto-btn").disabled = locked || model.numPegs !== 3;
+  byId("auto-btn").textContent = playing ? "Stop" : "Auto-solve";
+  if (free) renderFreeSettings();
 }
 
 function renderLevelBar() {
@@ -458,6 +570,12 @@ byId("finish-btn").addEventListener("click", askToFinish);
 byId("hint-btn").addEventListener("click", useHint);
 byId("undo-btn").addEventListener("click", useUndo);
 byId("restart-btn").addEventListener("click", restartPuzzle);
+byId("auto-btn").addEventListener("click", autoSolve);
+byId("free-apply").addEventListener("click", applyFreeSettings);
+["free-disks", "free-pegs", "free-neighbors"].forEach((id) => {
+  byId(id).addEventListener("input", renderFreeSettings);
+});
+byId("mute-btn").addEventListener("click", () => { sound.toggleMute(); render(); });
 document.querySelectorAll(".mode-btn").forEach((button) => {
   button.addEventListener("click", () => setMode(button.dataset.mode));
 });
@@ -497,4 +615,5 @@ window.addEventListener("beforeunload", (event) => {
 });
 
 app.games.challenge = newLevelGame(getLevel("d3"));
+app.games.free = newFreeGame(4, 3, false);
 render();

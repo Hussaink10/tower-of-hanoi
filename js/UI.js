@@ -272,3 +272,12 @@ function renderLeaderboard(container, entries) {
   entries.forEach((e, i) => addRow("td", [i + 1, e.name, e.score, e.sRanks, e.highest, e.date]));
   container.replaceChildren(table);
 }
+
+function renderAchievements(list, achievements) {
+  list.replaceChildren(...ACHIEVEMENTS.map(({ id, name, text }) => {
+    const earned = achievements.has(id);
+    const item = make("li", earned ? "earned" : "");
+    item.append(make("b", "", `${earned ? "★" : "☆"} ${name}${earned ? " (earned)" : ""}`), text);
+    return item;
+  }));
+}
