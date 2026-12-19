@@ -7,6 +7,7 @@ const { solveHanoi, nextOptimalMove, solveNeighbors, frameStewart } = require(".
 const { ChallengeTimer, formatTime } = require("../js/Timer.js");
 const { getLevel, computeRank, ChallengeSession } = require("../js/Challenge.js");
 const { Leaderboard } = require("../js/Leaderboard.js");
+const { Achievements } = require("../js/Achievements.js");
 
 let passed = 0;
 let failed = 0;
@@ -244,6 +245,18 @@ test("Leaderboard sorts by score and keeps only the top 10", () => {
   for (let i = 1; i <= 12; i++) board.add({ name: `P${i}`, score: i * 10 });
   same([board.entries().length, board.entries()[0].score, board.entries()[9].score], [10, 120, 30]);
   same(board.add({ name: "low", score: 1 }), 0);
+});
+
+test("Achievements: earned once, and never for an auto-solved puzzle", () => {
+  const earned = [];
+  const a = new Achievements({ read: (k, f) => f, write() {} }, (x) => earned.push(x.id));
+  const model = new GameModel(6);
+  const data = { game: { model, level: null }, result: { moves: 63 }, outcome: {} };
+  a.handle("solved", { ...data, game: { model, level: null, autoSolved: true } });
+  same(earned, []);
+  a.handle("solved", data);
+  a.handle("solved", data);
+  same(earned, ["perfect", "exponential"]);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);
