@@ -74,7 +74,8 @@ class GameModel {
     const check = this.canMove(from, to);
     if (!check.ok) {
       // An invalid move is written down but never changes moveCount.
-      this.invalidLog.push(`Peg ${PEG_NAMES[from]} to Peg ${PEG_NAMES[to]}: ${check.reason}`);
+      const route = from === to ? "" : ` to Peg ${PEG_NAMES[to]}`;
+      this.invalidLog.push(`Peg ${PEG_NAMES[from]}${route}: ${check.reason}`);
       return check;
     }
 
