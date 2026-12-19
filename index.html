@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tower of Hanoi: learn stacks (LIFO) and recursion in a 20-minute challenge.">
+  <title>Tower of Hanoi: The 20-Minute Challenge!</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== Top bar: title and the timer, which is visible in every mode ===== -->
+  <header class="top-bar">
+    <h1>Tower of Hanoi <span>The 20-Minute Challenge!</span></h1>
+    <div id="timer" class="timer" role="timer" aria-label="Challenge time remaining">20:00</div>
+    <div class="top-actions">
+      <button id="start-btn" class="btn primary big">Start Challenge</button>
+      <button id="finish-btn" class="btn" hidden>Finish Challenge</button>
+    </div>
+  </header>
+
+  <nav class="mode-bar" aria-label="Modes">
+    <button class="mode-btn" data-mode="challenge">Challenge</button>
+    <button class="mode-btn" data-mode="learning">Learning Mode</button>
+    <button class="mode-btn" data-mode="leaderboard">Leaderboard</button>
+  </nav>
+
+  <main>
+    <!-- ===== Playing screen ===== -->
+    <section id="play-screen" class="grid-3">
+      <div class="side left">
+        <div class="panel">
+          <h2>Progress</h2>
+          <dl id="stats" class="stats"></dl>
+        </div>
+        <div class="panel">
+          <h2>Stack Inspector</h2>
+          <p class="note">One peg = one stack (LIFO)</p>
+          <div id="inspector" class="inspector"></div>
+        </div>
+      </div>
+
+      <div class="center">
+        <div id="level-bar" class="level-bar" role="group" aria-label="Difficulty"></div>
+        <p id="level-banner" class="level-banner" hidden></p>
+        <div id="board" class="board"></div>
+        <p id="play-help" class="help">Click a peg to pick up its top disk, then click the peg where it should go.</p>
+        <div class="controls">
+          <button id="hint-btn" class="btn">Hint</button>
+          <button id="undo-btn" class="btn">Undo</button>
+          <button id="restart-btn" class="btn">Restart Puzzle</button>
+        </div>
+      </div>
+
+      <div class="side right">
+        <div class="panel">
+          <h2>Move History Log</h2>
+          <ol id="move-log" class="log" tabindex="0" aria-label="Move history"></ol>
+        </div>
+        <div class="panel">
+          <h2>Invalid Moves Log</h2>
+          <ol id="invalid-log" class="log short" tabindex="0" aria-label="Invalid moves"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Learning Mode: its own board and its own GameModel ===== -->
+    <section id="learning-screen" hidden>
+      <div class="grid-3">
+        <div class="side left">
+          <div class="panel">
+            <h2>Steps</h2>
+            <ol id="learn-steps" class="log steps" tabindex="0" aria-label="Solution steps"></ol>
+          </div>
+        </div>
+        <div class="center">
+          <div class="level-bar" id="learn-sizes" role="group" aria-label="Number of disks"></div>
+          <div id="learn-board" class="board"></div>
+          <div class="controls">
+            <button id="learn-prev" class="btn">Previous</button>
+            <button id="learn-next" class="btn">Next</button>
+            <button id="learn-play" class="btn primary">Autoplay</button>
+            <button id="learn-pause" class="btn">Pause</button>
+            <label class="slider">Speed
+              <input id="learn-speed" type="range" min="1" max="5" value="3">
+            </label>
+          </div>
+        </div>
+        <div class="side right">
+          <div class="panel">
+            <h2>What is happening</h2>
+            <div id="learn-notes" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Recursion Tree</h2>
+        <p class="note">
+          <span class="key current"></span>call making this move
+          <span class="key active"></span>waiting on the call stack
+          <span class="key done"></span>move already made
+        </p>
+        <div id="learn-tree" class="tree" tabindex="0" aria-label="Recursion tree"></div>
+      </div>
+      <div class="panel theory">
+        <h2>Why 2<sup>n</sup> − 1 moves?</h2>
+        <div class="theory-columns">
+          <p>To move <b>n</b> disks we move n−1 disks away, move the largest disk once, then move the n−1 disks back on top:</p>
+          <p class="formula">T(n) = 2T(n−1) + 1, &nbsp; T(1) = 1<br>
+            T(n) = 1 + 2 + 4 + … + 2<sup>n−1</sup> = 2<sup>n</sup> − 1<br>
+            n = 3: &nbsp; 3 + 1 + 3 = 7</p>
+          <p><b>Pegs are stacks.</b> Taking a disk is <code>pop()</code>, placing it is <code>push()</code>, and checking the rule is <code>peek()</code>. Each one is O(1), because only the top of the linked list changes.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Leaderboard ===== -->
+    <section id="leaderboard-screen" hidden>
+      <div class="panel">
+        <h2>Leaderboard: top 10 runs on this device</h2>
+        <div id="leaderboard-table" class="table-wrap"></div>
+        <button id="clear-board" class="btn">Clear leaderboard</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Presenter tools: toggle with Shift + P ===== -->
+  <aside id="presenter" class="presenter" hidden>
+    <strong>Presenter tools (for testing and demo only)</strong>
+    <div class="controls">
+      <button class="btn" data-timer="305">Timer 05:05</button>
+      <button class="btn" data-timer="65">Timer 01:05</button>
+      <button class="btn" data-timer="5">Timer 00:05</button>
+      <button class="btn" id="unlock-all">Unlock all levels</button>
+    </div>
+  </aside>
+
+  <!-- Messages. "popover" lets them appear above open dialogs. -->
+  <div id="messages" popover="manual">
+    <div id="banner" class="banner" role="alert" hidden></div>
+    <div id="toasts" aria-live="assertive"></div>
+  </div>
+
+  <!-- Order matters: every file uses only files that are above it. -->
+  <script src="js/Stack.js"></script>
+  <script src="js/GameModel.js"></script>
+  <script src="js/Solver.js"></script>
+  <script src="js/Timer.js"></script>
+  <script src="js/Challenge.js"></script>
+  <script src="js/Leaderboard.js"></script>
+  <script src="js/UI.js"></script>
+  <script src="js/LearningMode.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
