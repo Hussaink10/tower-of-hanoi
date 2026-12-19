@@ -484,6 +484,7 @@ function render() {
   byId("finish-btn").disabled = app.phase === "over";
 
   byId("mute-btn").textContent = `Sound: ${sound.muted ? "off" : "on"}`;
+  byId("theme-btn").textContent = `Theme: ${Theme.current() === "light" ? "Light" : "Dark"}`;
 
   if (app.mode === "leaderboard") {
     renderLeaderboard(byId("leaderboard-table"), leaderboard.entries());
@@ -578,6 +579,7 @@ byId("free-apply").addEventListener("click", applyFreeSettings);
   byId(id).addEventListener("input", renderFreeSettings);
 });
 byId("mute-btn").addEventListener("click", () => { sound.toggleMute(); render(); });
+byId("theme-btn").addEventListener("click", () => { Theme.toggle(); render(); });
 document.querySelectorAll(".mode-btn").forEach((button) => {
   button.addEventListener("click", () => setMode(button.dataset.mode));
 });

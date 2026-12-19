@@ -28,6 +28,7 @@ Every test prints PASS or FAIL.
 - **Free Play:** 1 to 10 disks, 3 to 6 pegs, Auto-solve, and a comparison of minimum moves.
 - **Stack Inspector:** shows the content of each stack and the latest `push` and `pop`.
 - **Hint** from any position, **Undo** with a second stack, and logs of valid and invalid moves.
+- **Dark and Light themes.**
 - **Leaderboard, achievements and sound**, saved only in your browser.
 
 ## Assignment requirements
@@ -62,6 +63,7 @@ Every test prints PASS or FAIL.
 
 - `UI.js`: draws the board, panels, messages and dialogs.
 - `LearningMode.js`: the learning screen, with its own board and its own model.
+- `Theme.js`: Dark and Light theme, applied before the page is drawn.
 - `Sound.js`: short sounds made with the Web Audio API.
 
 **Controller**

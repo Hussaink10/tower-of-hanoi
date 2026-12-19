@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Tower of Hanoi: learn stacks (LIFO) and recursion in a 20-minute challenge.">
   <title>Tower of Hanoi: The 20-Minute Challenge!</title>
   <link rel="icon" href="data:,">
+  <script src="js/Theme.js"></script>   <!-- first, so the right colors load at once -->
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -16,6 +17,7 @@
     <div id="timer" class="timer" role="timer" aria-label="Challenge time remaining">20:00</div>
     <div class="top-actions">
       <button id="mute-btn" class="btn">Sound: on</button>
+      <button id="theme-btn" class="btn">Theme: Dark</button>
       <button id="start-btn" class="btn primary big">Start Challenge</button>
       <button id="finish-btn" class="btn" hidden>Finish Challenge</button>
     </div>

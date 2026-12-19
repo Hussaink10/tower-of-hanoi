@@ -1,29 +1,12 @@
 /* ============================================================================
- * style.css - "chalkboard and wood" theme
- * Every color is a variable here, so the theme can be changed in one place.
+ * style.css - Dark and Light themes
+ * Every color is a variable here. js/Theme.js sets <html data-theme="...">,
+ * which chooses one of the two color sets below.
  * ========================================================================== */
-:root {
-  --bg: #16241f;
-  --panel: #1f322b;
-  --panel-line: #3d5a4e;
-  --board: #243b32;
-  --text: #f6f3e7;
-  --muted: #c3d0c5;
-  --accent: #ffd75e;
-  --accent-text: #241c00;
-  --wood: #c99a5b;
-  --wood-dark: #8a6233;
-  --danger: #b91c1c;
-  --danger-light: #ff9d9d;
-  --warn: #ffb020;
-  --warn-text: #2b1a00;
-  --good: #86efac;
-  --on-color: #ffffff;
-  --outline: #10151c;
-  --ghost: #7c8782;
-  --backdrop: rgba(5, 12, 9, 0.72);
-  --shadow: rgba(0, 0, 0, 0.45);
 
+/* ---------- The same in both themes ---------- */
+:root {
+  /* disk colors (fixed by the assignment) */
   --disk-1: #22c55e;
   --disk-2: #8b5cf6;
   --disk-3: #ef4444;
@@ -34,10 +17,75 @@
   --disk-8: #14b8a6;
   --disk-9: #a16207;
   --disk-10: #64748b;
+  --on-color: #ffffff;            /* disk numbers, text on red */
+  --outline: #10151c;             /* dark outline of disks and numbers */
+  --disk-shine: rgba(255, 255, 255, 0.25);
+
+  /* status colors */
+  --danger: #b91c1c;
+  --danger-line: #ff9d9d;
+  --warn: #ffb020;
+  --warn-text: #2b1a00;
 
   --radius: 12px;
   --gap: clamp(10px, 1.1vw, 20px);
   --mono: Consolas, "Courier New", monospace;
+}
+
+/* ---------- Dark theme ---------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1d2d50;
+  --panel: #133b5c;
+  --panel-line: #3b6e8a;
+  --board: #1e5f74;               /* board and buttons */
+  --button-line: #5f97ab;
+  --heading: #fcdab7;
+  --text: #f5f1ea;
+  --muted: #d3dce2;
+  --accent: #fcdab7;
+  --accent-text: #1d2d50;
+  --frame: #a98a68;               /* border of the board and the dialogs */
+  --peg: #e3c19d;
+  --peg-dark: #a98a68;
+  --peg-hover: rgba(255, 255, 255, 0.08);
+  --peg-hint: rgba(29, 45, 80, 0.6);
+  --ghost: #7c8782;
+  --done: #2f5f7c;                /* finished calls in the recursion tree */
+  --danger-text: #ffb3b3;
+  --good: #86efac;
+  --toast: #f5f1ea;
+  --toast-text: #1d2d50;
+  --backdrop: rgba(9, 16, 32, 0.75);
+  --shadow: rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- Light theme ---------- */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #fdf6ec;
+  --panel: #ffffff;
+  --panel-line: #ead9c4;
+  --board: #f7e6d2;
+  --button-line: #c9ae8d;
+  --heading: #1d2d50;
+  --text: #133b5c;
+  --muted: #47607a;
+  --accent: #1e5f74;
+  --accent-text: #ffffff;
+  --frame: #c9ae8d;
+  --peg: #133b5c;
+  --peg-dark: #0e2c45;
+  --peg-hover: rgba(19, 59, 92, 0.07);
+  --peg-hint: rgba(255, 255, 255, 0.75);
+  --ghost: #7c8782;
+  --done: #ead9c4;
+  --danger-text: #b91c1c;
+  --good: #15803d;
+  --toast: #133b5c;
+  --toast-text: #ffffff;
+  --backdrop: rgba(29, 45, 80, 0.6);
+  --shadow: rgba(29, 45, 80, 0.3);
 }
 
 * { box-sizing: border-box; }
@@ -52,9 +100,9 @@ body {
   line-height: 1.4;
 }
 h1, h2, h3, p, ol, dl, dd { margin: 0; padding: 0; }
-h1 { font-size: clamp(1.4rem, 2.2vw, 2.3rem); line-height: 1.1; }
+h1 { font-size: clamp(1.4rem, 2.2vw, 2.3rem); line-height: 1.1; color: var(--heading); }
 h1 span { color: var(--accent); display: block; font-size: 0.6em; font-weight: normal; }
-h2 { font-size: 1.1rem; color: var(--accent); margin-bottom: 0.3rem; }
+h2 { font-size: 1.1rem; color: var(--heading); margin-bottom: 0.3rem; }
 code, .formula { font-family: var(--mono); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
@@ -74,13 +122,14 @@ code, .formula { font-family: var(--mono); }
   line-height: 1;
   padding: 0.12em 0.35em;
   border-radius: var(--radius);
+  color: var(--accent);
   background: var(--panel);
   border: 3px solid var(--panel-line);
 }
 .timer.warn { background: var(--warn); color: var(--warn-text); border-color: var(--warn); }
-.timer.urgent { background: var(--danger); color: var(--on-color); border-color: var(--danger-light); animation: pulse 1s infinite; }
+.timer.urgent { background: var(--danger); color: var(--on-color); border-color: var(--danger-line); animation: pulse 1s infinite; }
 
-.mode-bar { display: flex; gap: 0.3rem; padding: 0 var(--gap); border-bottom: 3px solid var(--wood); flex-wrap: wrap; }
+.mode-bar { display: flex; gap: 0.3rem; padding: 0 var(--gap); border-bottom: 3px solid var(--accent); flex-wrap: wrap; }
 .mode-btn {
   min-height: 44px;
   padding: 0.35rem 1.1rem;
@@ -92,7 +141,7 @@ code, .formula { font-family: var(--mono); }
   cursor: pointer;
 }
 .mode-btn:hover { background: var(--panel); }
-.mode-btn[aria-current="true"] { background: var(--wood); color: var(--accent-text); font-weight: bold; }
+.mode-btn[aria-current="true"] { background: var(--accent); color: var(--accent-text); font-weight: bold; }
 
 /* ---------- Layout ---------- */
 main { padding: var(--gap); }
@@ -121,7 +170,7 @@ main { padding: var(--gap); }
   font-weight: bold;
   color: var(--text);
   background: var(--board);
-  border: 2px solid var(--panel-line);
+  border: 2px solid var(--button-line);
   border-radius: var(--radius);
   cursor: pointer;
 }
@@ -129,7 +178,7 @@ main { padding: var(--gap); }
 .btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 .btn.big { font-size: 1.15rem; min-height: 54px; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.btn[aria-pressed="true"] { background: var(--wood); color: var(--accent-text); border-color: var(--wood); }
+.btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 .btn.locked { border-style: dashed; color: var(--muted); font-weight: normal; }
 .btn small { display: block; font-size: 1rem; font-weight: normal; }
 .controls, .level-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem; }
@@ -155,7 +204,7 @@ input[type="checkbox"] { width: 1.4rem; height: 1.4rem; accent-color: var(--acce
   gap: 2px;
   padding: calc(var(--disk-h) * 1.1) 0.5rem 0.5rem;
   background: var(--board);
-  border: clamp(5px, 0.7vw, 10px) solid var(--wood-dark);
+  border: clamp(5px, 0.7vw, 10px) solid var(--frame);
   border-radius: var(--radius);
   touch-action: manipulation;
 }
@@ -172,8 +221,8 @@ input[type="checkbox"] { width: 1.4rem; height: 1.4rem; accent-color: var(--acce
   cursor: pointer;
 }
 .peg:disabled { cursor: default; }
-.peg:hover:not(:disabled) { background: rgba(255, 255, 255, 0.06); }
-.peg.hint { background: rgba(255, 215, 94, 0.2); box-shadow: inset 0 0 0 4px var(--accent); }
+.peg:hover:not(:disabled) { background: var(--peg-hover); }
+.peg.hint { background: var(--peg-hint); box-shadow: inset 0 0 0 4px var(--accent); }
 .peg.shake { animation: shake 0.35s; }
 .stack {
   position: relative;
@@ -181,16 +230,16 @@ input[type="checkbox"] { width: 1.4rem; height: 1.4rem; accent-color: var(--acce
   flex-direction: column-reverse;       /* first disk = bottom of the stack */
   align-items: center;
   height: calc(var(--disk-h) * (var(--levels) + 1));
-  border-bottom: 12px solid var(--wood);
+  border-bottom: 12px solid var(--peg);
 }
-.stack::before {                         /* the wooden rod */
+.stack::before {                         /* the rod */
   content: "";
   position: absolute;
   bottom: 0;
   width: clamp(8px, 1vw, 14px);
   height: 100%;
   border-radius: 8px 8px 0 0;
-  background: linear-gradient(90deg, var(--wood), var(--wood-dark));
+  background: linear-gradient(90deg, var(--peg), var(--peg-dark));
 }
 .disk {
   position: relative;
@@ -203,7 +252,7 @@ input[type="checkbox"] { width: 1.4rem; height: 1.4rem; accent-color: var(--acce
   border: 2px solid var(--outline);
   border-radius: 999px;
   background: var(--color);
-  box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.25);
+  box-shadow: inset 0 4px 0 var(--disk-shine);
   color: var(--on-color);
   font-size: clamp(0.9rem, calc(var(--disk-h) * 0.62), 1.6rem);
   font-weight: bold;
@@ -228,7 +277,7 @@ input[type="checkbox"] { width: 1.4rem; height: 1.4rem; accent-color: var(--acce
 .log li.current { background: var(--accent); color: var(--accent-text); font-weight: bold; border-radius: 6px; }
 .log li.done { color: var(--muted); }
 .log li.empty { color: var(--muted); border: 0; }
-#invalid-log li:not(.empty) { color: var(--danger-light); }
+#invalid-log li:not(.empty) { color: var(--danger-text); }
 .inspector { font-family: var(--mono); }
 .inspector .ops { margin-top: 0.4rem; padding-top: 0.4rem; border-top: 1px dashed var(--panel-line); color: var(--accent); min-height: 4.6rem; }
 
@@ -236,22 +285,22 @@ input[type="checkbox"] { width: 1.4rem; height: 1.4rem; accent-color: var(--acce
 #learn-notes p { margin-bottom: 0.5rem; }
 #learn-notes .ops, #learn-notes .calls { font-family: var(--mono); color: var(--accent); }
 #learn-notes .calls { list-style: none; color: var(--text); margin-bottom: 0.5rem; }
-#learn-notes .calls li { border-left: 4px solid var(--wood); padding-left: 0.5rem; }
+#learn-notes .calls li { border-left: 4px solid var(--peg); padding-left: 0.5rem; }
 #learn-notes .calls li:last-child { border-color: var(--accent); color: var(--accent); font-weight: bold; }
 .tree { overflow-x: auto; }
 .tree svg { display: block; margin: 0 auto; }
 .tree line { stroke: var(--panel-line); stroke-width: 2; }
 .tree rect { fill: var(--board); stroke: var(--panel-line); stroke-width: 2; }
 .tree text { fill: var(--text); font: 16px var(--mono); text-anchor: middle; dominant-baseline: central; }
-.tree .done rect { fill: var(--panel-line); }
-.tree .active rect { stroke: var(--wood); stroke-width: 5; }
+.tree .done rect { fill: var(--done); }
+.tree .active rect { stroke: var(--peg); stroke-width: 5; }
 .tree .current rect { fill: var(--accent); stroke: var(--accent); }
 .tree .current text { fill: var(--accent-text); font-weight: bold; }
 .key { display: inline-block; width: 1em; height: 1em; margin: 0 0.35em 0 0.8em; vertical-align: -0.12em; border-radius: 4px; }
 .key:first-child { margin-left: 0; }
 .key.current { background: var(--accent); }
-.key.active { border: 4px solid var(--wood); }
-.key.done { background: var(--panel-line); }
+.key.active { border: 4px solid var(--peg); }
+.key.done { background: var(--done); }
 .theory-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--gap); }
 .formula { color: var(--accent); }
 
@@ -275,7 +324,7 @@ dialog {
   padding: 1.2rem;
   color: var(--text);
   background: var(--panel);
-  border: 4px solid var(--wood);
+  border: 4px solid var(--frame);
   border-radius: var(--radius);
   text-align: center;
 }
@@ -293,7 +342,7 @@ dialog input {
   padding: 0 0.7rem;
   color: var(--text);
   background: var(--bg);
-  border: 2px solid var(--wood);
+  border: 2px solid var(--button-line);
   border-radius: 8px;
 }
 .rank { font-size: 4.5rem; font-weight: bold; line-height: 1; color: var(--muted); }
@@ -330,14 +379,15 @@ dialog.time-up h2 { color: var(--on-color); font-size: clamp(3.5rem, 13vw, 11rem
   box-shadow: 0 6px 24px var(--shadow);
   text-align: center;
 }
-.toast { background: var(--text); color: var(--outline); border: 3px solid var(--wood); }
-.toast.error { background: var(--danger); color: var(--on-color); border-color: var(--danger-light); }
+.toast { background: var(--toast); color: var(--toast-text); border: 3px solid var(--frame); }
+.toast.error { background: var(--danger); color: var(--on-color); border-color: var(--danger-line); }
 .toast.achievement { background: var(--accent); color: var(--accent-text); }
 .banner { font-size: clamp(1.4rem, 3vw, 2.4rem); }
 .banner.warn { background: var(--warn); color: var(--warn-text); }
 .banner.urgent { background: var(--danger); color: var(--on-color); animation: pulse 1s infinite; }
 
 .presenter {
+  color: var(--text);
   position: fixed;
   right: 12px;
   bottom: 12px;
